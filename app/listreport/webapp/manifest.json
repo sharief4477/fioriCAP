@@ -3,7 +3,7 @@
   "sap.app": {
     "id": "cpapp.listreport",
     "type": "application",
-    "i18n": "i18n/i18n.properties",
+    "i18n": "i18n/i18n_en.properties",
     "applicationVersion": {
       "version": "0.0.1"
     },
@@ -73,7 +73,7 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "cpapp.listreport.i18n.i18n",
+          "bundleName": "cpapp.listreport.i18n.i18n_en",
           "enhanceWith": [
             {
               "bundleName": "sap.ui.mdc.messagebundle"
@@ -165,7 +165,6 @@
               },
               "inlineEdit": {
                 "enabledFields": [
-                  "CUSTOMER_EMAIL",
                   "ORDER_DATE"
                 ],
                 "disabledFields": []

@@ -6,8 +6,8 @@ using {
 } from '@sap/cds/common';
 
 entity CUSTOMERS : cuid {
-    key NAME    : String(100) @title: 'Customer Name';
-    key EMAIL   : String(100) @title: 'Email';
+        NAME    : String(100) @title: 'Customer Name';
+        EMAIL   : String(100) @title: 'Email';
         PHONE   : String(30)  @title: 'Phone Number';
         COUNTRY : String(2)   @title: 'Country';
         REGION  : String(50)  @title: 'Region'
@@ -18,12 +18,13 @@ entity PRODUCTS : cuid {
     key CATEGORY : String(50);
         PRICE    : Decimal(9, 2);
         CURRENCY : String(3) default 'INR';
+	    IN_STOCK : Boolean 
 }
 
 
 entity Orders : cuid, managed {
     key ORDER_NO   : String(10);
-        CUSTOMER   : Association to CUSTOMERS;
+        CUSTOMER   : Association to CUSTOMERS not null;
         ORDER_DATE : Date;
         STATUS     : String(20) enum {
             new = 'New';

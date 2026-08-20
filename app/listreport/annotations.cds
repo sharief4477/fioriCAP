@@ -1,5 +1,18 @@
 using CatalogService as service from '../../srv/cat-service';
 annotate service.Orders with @(
+    UI.DataPoint #Price : {
+        $Type : 'UI.DataPointType',
+        Value : NET_AMOUNT,
+        Title : '{i18n>NET_AMOUNT}',
+    },
+    UI.HeaderFacets : [
+        {
+            $Type  : 'UI.ReferenceFacet',
+            ID     : 'HeaderPriceFacet',
+            Target : '@UI.DataPoint#Price',
+        }
+    ],
+
     //Object page field group
     UI.FieldGroup #GeneratedGroup : {
         $Type : 'UI.FieldGroupType',
@@ -9,15 +22,15 @@ annotate service.Orders with @(
                 Label : '{i18n>ORDER_NO}',
                 Value : ORDER_NO,
             },
-            {
-                $Type : 'UI.DataField',
-                Label : '{i18n>CUSTOMER_NAME}',
-                Value : CUSTOMER_NAME,
-            },
+             {
+            $Type : 'UI.DataFieldForAnnotation',
+            Target : 'CUSTOMER/@Communication.Contact',
+             Label : '{i18n>CUSTOMER_NAME}'
+        },
             {
                 $Type : 'UI.DataField',
                 Label : '{i18n>CUSTOMER_EMAIL}',
-                Value : CUSTOMER_EMAIL,
+                Value : CUSTOMER.EMAIL,
             },
             {
                 $Type : 'UI.DataField',
@@ -34,11 +47,11 @@ annotate service.Orders with @(
                 Label : '{i18n>REGION}',
                 Value : REGION,
             },
-            {
-                $Type : 'UI.DataField',
-                Label : '{i18n>NET_AMOUNT}',
-                Value : NET_AMOUNT,
-            },
+            // {
+            //     $Type : 'UI.DataField',
+            //     Label : '{i18n>NET_AMOUNT}',
+            //     Value : NET_AMOUNT,
+            // },
             {
                 $Type : 'UI.DataField',
                 Label : '{i18n>CURRENCY}',
@@ -46,6 +59,7 @@ annotate service.Orders with @(
             },
         ],
     },
+    //Sections
     UI.Facets : [
         {
             $Type : 'UI.ReferenceFacet',
@@ -67,17 +81,10 @@ annotate service.Orders with @(
             Label : '{i18n>ORDER_NO}',
             Value : ORDER_NO,
         },
-        {
-           $Type : 'UI.DataFieldWithUrl',
-            Label : '{i18n>CUSTOMER_NAME}',
-            Value : CUSTOMER_NAME,
-            Url   : 'https://www.sap.com',
-	       ![@HTML5.LinkTarget]: '_blank',
-        },
-        {
+         {
             $Type : 'UI.DataField',
-            Label : '{i18n>CUSTOMER_EMAIL}',
-            Value : CUSTOMER_EMAIL,
+            Label : '{i18n>CUSTOMER_NAME}',
+            Value : CUSTOMER.NAME,
         },
         {
             $Type : 'UI.DataField',
@@ -88,6 +95,7 @@ annotate service.Orders with @(
             $Type : 'UI.DataField',
             Label : '{i18n>STATUS}',
             Value : STATUS,
+            ![@HTML5.LinkTarget]: '_blank',
         },
         {
             $Type : 'UI.DataField',
@@ -98,6 +106,11 @@ annotate service.Orders with @(
             $Type : 'UI.DataField',
             Label : '{i18n>NET_AMOUNT}',
             Value : NET_AMOUNT
+        },
+        {
+            $Type : 'UI.DataField',
+            Label : '{i18n>CURRENCY}',
+            Value : CURRENCY
         },
          {
     $Type   : 'UI.DataFieldForAction',
@@ -118,6 +131,7 @@ annotate service.Orders with @(
         Title          : { Value: ORDER_NO },
         Description    : { Value: STATUS }
     },
+   
     UI.SelectionPresentationVariant #tableView : {
         $Type : 'UI.SelectionPresentationVariantType',
         PresentationVariant : {
@@ -137,11 +151,8 @@ annotate service.Orders with @(
 
 annotate service.Orders with {
     ORDER_NO @Common.Label : '{i18n>ORDER_NO}'  @title : '{i18n>ORDER_NO}';
-    CUSTOMER_NAME  @Common.Label : '{i18n>CUSTOMER_NAME}'  @title : '{i18n>CUSTOMER_NAME}';
-    CUSTOMER_EMAIL @Common.Label : '{i18n>CUSTOMER_EMAIL}' @title : '{i18n>CUSTOMER_EMAIL}';
     STATUS         @Common.Label : '{i18n>STATUS}'         @title : '{i18n>STATUS}';
     REGION         @Common.Label : '{i18n>REGION}'         @title : '{i18n>REGION}';
-    CUSTOMER_ID    @Common.Label : '{i18n>CUSTOMER_ID}'    @title : '{i18n>CUSTOMER_ID}';
     ORDER_DATE     @Common.Label : '{i18n>ORDER_DATE}'     @title : '{i18n>ORDER_DATE}';
     NET_AMOUNT     @Common.Label : '{i18n>NET_AMOUNT}'     @title : '{i18n>NET_AMOUNT}';
     CURRENCY       @Common.Label : '{i18n>CURRENCY}'       @title : '{i18n>CURRENCY}';
@@ -163,31 +174,15 @@ annotate service.Orders with {
         $Type : 'Common.ValueListType',
         CollectionPath : 'Customers',
         Parameters : [
-            {
-                $Type : 'Common.ValueListParameterInOut',
-                LocalDataProperty : CUSTOMER_EMAIL,
-                ValueListProperty : 'EMAIL',
-            },
-            {
-                $Type : 'Common.ValueListParameterDisplayOnly',
-                ValueListProperty : 'NAME',
-            },
-            {
-                $Type : 'Common.ValueListParameterDisplayOnly',
-                ValueListProperty : 'PHONE',
-            },
-            {
-                $Type : 'Common.ValueListParameterDisplayOnly',
-                ValueListProperty : 'COUNTRY',
-            },
-            {
-                $Type : 'Common.ValueListParameterDisplayOnly',
-                ValueListProperty : 'REGION',
-            },
+            { $Type: 'Common.ValueListParameterInOut', LocalDataProperty: CUSTOMER_ID, ValueListProperty: 'ID' },
+            { $Type: 'Common.ValueListParameterInOut', LocalDataProperty: CUSTOMER_EMAIL, ValueListProperty: 'EMAIL' },
+            { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'NAME' },
+            { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'PHONE' },
+            { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'COUNTRY' },
+            { $Type: 'Common.ValueListParameterDisplayOnly', ValueListProperty: 'REGION' },
         ],
     }
 };
-
 //To support in line editing
 annotate service.Orders with @odata.draft.bypass;
 
@@ -196,8 +191,7 @@ annotate service.Orders with @(
     UI.FieldGroup#CreationParameters: {
         $Type : 'UI.FieldGroupType',
         Data: [
-            {Value : CUSTOMER_NAME, Label : 'ffgg'},
-            {Value: CUSTOMER_EMAIL,Label : '{i18n>CUSTOMER_EMAIL}'},
+             { Value: CUSTOMER_ID, Label : '{i18n>CUSTOMER_ID}' },
             { Value: STATUS ,Label : '{i18n>STATUS}'},
             { Value: NET_AMOUNT ,Label : '{i18n>NET_AMOUNT}'},
             { Value: ORDER_DATE , Label : '{i18n>ORDER_DATE}'},
@@ -206,6 +200,8 @@ annotate service.Orders with @(
         ]
     }
 );
+
+//View in List Report
 annotate service.Products with @(
     UI.LineItem #tableView : [
         {
@@ -221,7 +217,7 @@ annotate service.Products with @(
         {
             $Type : 'UI.DataField',
             Value : CURRENCY,
-            Label : '{i18n>Currency1}',
+            Label : '{i18n>CURRENCY}',
         },
         {
             $Type : 'UI.DataField',
@@ -229,6 +225,8 @@ annotate service.Products with @(
             Label : '{i18n>Category}',
         },
     ],
+     UI.SelectionFields:[NAME],
+    //View
     UI.SelectionPresentationVariant #tableView : {
         $Type : 'UI.SelectionPresentationVariantType',
         PresentationVariant : {
@@ -250,6 +248,22 @@ annotate service.Products with @(
             ],
         },
         Text : '{i18n>Products}',
-    },
+    }
 );
 
+
+annotate service.Customers with @(
+    Communication.Contact : {
+        $Type : 'Communication.ContactType',
+        fn    : NAME,
+        email : [
+            { $Type: 'Communication.EmailAddressType', type: #work, address: EMAIL }
+        ],
+        tel : [
+            { $Type: 'Communication.PhoneNumberType', type: #work, uri: PHONE }
+        ],
+        adr : [
+            { $Type: 'Communication.AddressType', type: #work, country: COUNTRY, region: REGION }
+        ]
+    }
+);
