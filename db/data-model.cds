@@ -14,8 +14,8 @@ entity CUSTOMERS : cuid {
 }
 
 entity PRODUCTS : cuid {
-    key NAME     : String(100);
-    key CATEGORY : String(50);
+        NAME     : String(100);
+        CATEGORY : String(50);
         PRICE    : Decimal(9, 2);
         CURRENCY : String(3) default 'INR';
 	    IN_STOCK : Boolean 
@@ -23,8 +23,8 @@ entity PRODUCTS : cuid {
 
 
 entity Orders : cuid, managed {
-    key ORDER_NO   : String(10);
-        CUSTOMER   : Association to CUSTOMERS not null;
+      key ORDER_NO   : String(10);
+        CUSTOMER   : Association to CUSTOMERS;
         ORDER_DATE : Date;
         STATUS     : String(20) enum {
             new = 'New';
@@ -42,7 +42,7 @@ entity Orders : cuid, managed {
 
 entity OrderItems : cuid {
     ORDER      : Association to Orders;
-    PRODUCT    : Association to PRODUCTS;
+    PRODUCT    : Association to PRODUCTS ;
     QUANTITY   : Integer;
     UNIT_PRICE : Decimal(9, 2);
     NET_AMOUNT : Decimal(11, 2);

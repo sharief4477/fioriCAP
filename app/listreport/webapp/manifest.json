@@ -3,7 +3,7 @@
   "sap.app": {
     "id": "cpapp.listreport",
     "type": "application",
-    "i18n": "i18n/i18n_en.properties",
+    "i18n": "i18n/i18n.properties",
     "applicationVersion": {
       "version": "0.0.1"
     },
@@ -73,7 +73,7 @@
       "i18n": {
         "type": "sap.ui.model.resource.ResourceModel",
         "settings": {
-          "bundleName": "cpapp.listreport.i18n.i18n_en",
+          "bundleName": "cpapp.listreport.i18n.i18n",
           "enhanceWith": [
             {
               "bundleName": "sap.ui.mdc.messagebundle"
@@ -81,6 +81,12 @@
           ]
         }
       },
+      "sap.fe.i18n": {
+      "type": "sap.ui.model.resource.ResourceModel",
+      "settings": {
+        "bundleName": "cpapp.listreport.i18n.i18n"
+      }
+    },
       "": {
         "dataSource": "mainService",
         "preload": true,
@@ -153,7 +159,8 @@
                       "visible": true,
                       "enabled": true,
                       "requiresSelection": false,
-                      "text": "{i18n>custom}"
+                      "text": "{i18n>custom}",
+                       "isAIOperation": true
                     }
                   }
                 },
@@ -192,11 +199,15 @@
           "options": {
             "settings": {
               "editableHeaderContent": false,
-              "contextPath": "/Orders",
-              "navigation": {
-                "ITEMS": {
-                  "detail": {
-                    "route": "OrderItemsObjectPage"
+              "controlConfiguration": {
+                "ITEMS/@UI.LineItem": {
+                  "tableSettings": {
+                    "type": "ResponsiveTable",
+                    "creationMode": {
+                      "name": "Inline",
+                      "createAtEnd": true
+                    },
+                    "disableRowNavigation": true
                   }
                 }
               }

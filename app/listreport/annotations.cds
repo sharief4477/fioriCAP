@@ -90,6 +90,7 @@ annotate service.Orders with @(
             $Type : 'UI.DataField',
             Label : '{i18n>ORDER_DATE}',
             Value : ORDER_DATE,
+            ![@UI.Importance] : #High
         },
         {
             $Type : 'UI.DataField',
@@ -115,6 +116,7 @@ annotate service.Orders with @(
          {
     $Type   : 'UI.DataFieldForAction',
       ID      : 'EditAction',
+Criticality : #Negative,
     Action  : 'CatalogService.draftEdit',
     Label   : '',
     IconUrl : 'sap-icon://edit',
@@ -158,17 +160,65 @@ annotate service.Orders with {
     CURRENCY       @Common.Label : '{i18n>CURRENCY}'       @title : '{i18n>CURRENCY}';
 };
 
-//Object page  - Line items table
+//Object page  - Order items table
 annotate service.OrderItems with @(
       UI.LineItem: [
-        { Value: PRODUCT_ID, Label: '{i18n>PRODUCT_ID}' },
-        { Value: QUANTITY,   Label: '{i18n>QUANTITY}' },
-        { Value: UNIT_PRICE, Label: '{i18n>UNIT_PRICE}' },
-        { Value: NET_AMOUNT, Label: '{i18n>NET_AMOUNT}' }
+        { 
+            $Type : 'UI.DataField',
+            Value : PRODUCT_ID, 
+            Label : '{i18n>PRODUCT_ID}' 
+        },
+        { 
+            $Type : 'UI.DataField',
+            Value : QUANTITY,   
+            Label : '{i18n>QUANTITY}' 
+        },
+        { 
+            $Type : 'UI.DataField',
+            Value : UNIT_PRICE, 
+            Label : '{i18n>UNIT_PRICE}' 
+        },
+        { 
+            $Type : 'UI.DataField',
+            Value : NET_AMOUNT, 
+            Label : '{i18n>NET_AMOUNT}' 
+        }
     ]
 );
+//Product Value list
+annotate service.OrderItems with {
+    PRODUCT @(
+        Common.Label          : '{i18n>PRODUCT_ID}',
+        Common.Text           : PRODUCT.NAME,
+        Common.TextArrangement: #TextFirst,
+        Common.ValueList      : {
+            $Type          : 'Common.ValueListType',
+            CollectionPath : 'Products',
+            Parameters     : [
+                {
+                    $Type             : 'Common.ValueListParameterInOut',
+                    LocalDataProperty : PRODUCT_ID,
+                    ValueListProperty : 'ID'
+                },
+                {
+                    $Type             : 'Common.ValueListParameterDisplayOnly',
+                    ValueListProperty : 'NAME'
+                },
+                {
+                    $Type             : 'Common.ValueListParameterDisplayOnly',
+                    ValueListProperty : 'CATEGORY'
+                },
+                                {
+                    $Type             : 'Common.ValueListParameterInOut',
+                    LocalDataProperty : UNIT_PRICE,
+                    ValueListProperty : 'PRICE'
+                }
+            ]
+        }
+    );
+};
 
-
+//Customer value list
 annotate service.Orders with {
     CUSTOMER @Common.ValueList : {
         $Type : 'Common.ValueListType',
@@ -183,8 +233,25 @@ annotate service.Orders with {
         ],
     }
 };
+
+//Side Effect for netamount
+// annotate service.Orders with @(
+//     Common.SideEffects#RegionStatus : {
+//         SourceProperties : [REGION],
+//         TargetProperties : [STATUS]
+//     }
+// );
+
+
+annotate service.Orders with @(
+    Common.SideEffects#RegionStatus : {
+        SourceEntities : [Orders],
+        TargetProperties : [STATUS]
+    }
+);
+
 //To support in line editing
-annotate service.Orders with @odata.draft.bypass;
+// annotate service.Orders with @odata.draft.bypass;
 
 //Create Dialog
 annotate service.Orders with @(
@@ -223,6 +290,12 @@ annotate service.Products with @(
             $Type : 'UI.DataField',
             Value : CATEGORY,
             Label : '{i18n>Category}',
+        },
+        {
+            $Type : 'UI.DataField',
+            Value : IN_STOCK,
+            Label : '{i18n>IN_STOCK}',
+            ![@UI.Hidden] : true 
         },
     ],
      UI.SelectionFields:[NAME],
@@ -266,4 +339,6 @@ annotate service.Customers with @(
             { $Type: 'Communication.AddressType', type: #work, country: COUNTRY, region: REGION }
         ]
     }
-);
+){
+    EMAIL @Common.FieldControl : #ReadOnly;
+};

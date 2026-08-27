@@ -7,7 +7,6 @@ service CatalogService {
 
     @odata.draft.enabled
     entity Orders     as  projection on db.Orders;
-
     entity OrderItems as projection on db.OrderItems;
 
 }
